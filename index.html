@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLDIONIKIS – Rhodos</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1830;--cd:#132444;--tx:#f2f5fb;--mu:#a9b8d4;--ac:#e8c46a;--ln:#27406b}
+:root[data-t=l]{--bg:#eef4fb;--cd:#fff;--tx:#10233f;--mu:#4d607c;--ac:#0d5eaf;--ln:#cfdced}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--tx);font:14px/1.5 Manrope,sans-serif}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{margin:0;color:var(--ac);letter-spacing:4px}
+h2{margin:0 0 8px;font-size:15px;color:var(--ac)}
+main{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+section{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:14px;min-width:0}
+.two{grid-column:span 2}
+@media(max-width:1000px){main{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){main{grid-template-columns:1fr}.two{grid-column:auto}}
+.r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ln);padding:5px 0}
+.w{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+a,button,input,select{font:600 13px Manrope,sans-serif;color:var(--tx);background:transparent;border:1px solid var(--ln);border-radius:20px;padding:8px 12px;text-decoration:none}
+select{background:var(--cd)}
+input{width:100%}
+.big{font-size:30px;font-weight:800}.m{color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1>OLDIONIKIS</h1>
+<div class="w" style="margin:0"><select id="lang" aria-label="Jazyk"><option value="0">Čeština</option><option value="1">Ελληνικά</option><option value="2">English</option></select><button id="theme" aria-label="Vzhled">☀ / ☾</button><span id="social" class="w" style="margin:0"></span></div></header>
+<main>
+<section class="two"><h2 data-i="0"></h2><div id="wx">…</div><div id="week" class="w"></div></section>
+<section class="two"><h2 data-i="1"></h2>
+<div class="r"><div>Česko<div class="big" id="tcz"></div><div id="ncz"></div></div><div>Ελλάδα<div class="big" id="tgr"></div><div id="ngr"></div></div></div>
+<div id="sun" class="m"></div></section>
+<section><h2 data-i="2"></h2><div class="w" id="air"></div></section>
+<section><h2 data-i="3"></h2><div class="w" id="news"></div></section>
+<section><h2 data-i="4"></h2><input id="amt" type="number" value="100" aria-label="Částka"><div class="big" id="res"></div><div class="w"><button id="swap"></button></div><div class="m" id="rate"></div></section>
+<section><h2 data-i="5"></h2><div class="w"><button id="play">▶</button><a href="https://www.radio941.gr" target="_blank">radio941.gr</a></div><div class="m" id="rst">Archangelos 94.1 FM</div><audio id="au" preload="none"></audio></section>
+<section><h2 data-i="6"></h2><div class="w" id="bus"></div></section>
+<section><h2 data-i="7"></h2><div class="w" id="cam"></div></section>
+<section><h2 data-i="8"></h2><div id="beach">…</div></section>
+<section><h2 data-i="9"></h2><div class="w" id="trip"></div></section>
+<section class="two"><h2 data-i="10"></h2><div class="w" id="sos"></div></section>
+<section class="two"><h2 data-i="11"></h2><div id="phr"></div></section>
+</main>
+<script>
+// SEM DOPLŇ SVÉ ODKAZY
+const SOCIAL={Instagram:'',YouTube:'',Discord:'',Kick:''};
+const CAMS={'Webkamery Rhodos':'https://www.google.com/search?q=rhodes+live+webcam'/*,'Moje kamera':'https://...'*/};
+
+const $=id=>document.getElementById(id);
+const T=[
+['Počasí a moře','Čas a svátky','Letiště RHO','Zprávy','Kalkulačka € / Kč','Webové rádio','Doprava','Živé kamery','Pláže podle větru','Výlety a památky','SOS a lékárny','Řecké fráze'],
+['Καιρός και θάλασσα','Ώρα και γιορτές','Αεροδρόμιο','Ειδήσεις','Μετατροπή € / CZK','Ραδιόφωνο','Μεταφορές','Ζωντανές κάμερες','Παραλίες και άνεμος','Αξιοθέατα','Έκτακτη ανάγκη','Φράσεις'],
+['Weather and sea','Time and holidays','Airport RHO','News','€ / CZK converter','Web radio','Transport','Live webcams','Beaches by wind','Sights and trips','Emergency and pharmacies','Greek phrases']];
+let L=0,rate=0,toCzk=true,cur;
+const map=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q);
+function links(id,o){$(id).innerHTML='';for(const[n,u]of Object.entries(o)){const a=document.createElement(u?'a':'span');a.textContent=n;if(u){a.href=u;a.target='_blank';a.rel='noopener'}else a.className='m';$(id).append(a)}}
+links('social',SOCIAL);links('cam',CAMS);
+links('air',{'Přílety / Arrivals · Departures':'https://www.rho-airport.gr'});
+links('news',{Rodiaki:'https://www.rodiaki.gr',Dimokratiki:'https://www.dimokratiki.gr',Kathimerini:'https://www.kathimerini.gr','ERT News':'https://www.ertnews.gr'});
+links('bus',{KTEL:'https://ktelrodou.gr',RODA:'https://www.rodospublictransport.gr','Taxi (web)':'https://www.rhodes-taxi.gr','Taxi 22410 69800':'tel:+302241069800','Trajekty / Ferries':'https://www.ferryhopper.com'});
+links('trip',Object.fromEntries(['Lindos Acropolis','Palace of the Grand Master','Valley of the Butterflies','Kallithea Springs'].map(x=>[x,map(x+' Rhodes')])));
+links('sos',{'112':'tel:112','Policie 100':'tel:100','Hasiči 199':'tel:199','Záchranka 166':'tel:166','Lékárny':map('pharmacy Rhodes'),'Nemocnice':map('General Hospital of Rhodes')});
+$('phr').innerHTML=[['Καλημέρα','kaliméra'],['Ευχαριστώ','efcharistó'],['Παρακαλώ','parakaló'],['Πόσο κάνει;','póso káni'],['Βοήθεια!','voíthia']].map((p,i)=>`<div class="r"><b>${p[0]} <span class="m">${p[1]}</span></b><span class="p" data-p="${i}"></span></div>`).join('');
+const PH=[['dobré ráno','děkuji','prosím','kolik to stojí?','pomoc!'],['','','','',''],['good morning','thank you','please','how much?','help!']];
+function lang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.p').forEach(e=>e.textContent=PH[L][e.dataset.p]);document.documentElement.lang=['cs','el','en'][L];calc();weather()}
+$('lang').onchange=e=>{L=+e.target.value;lang()};
+$('theme').onclick=()=>{const d=document.documentElement,t=d.dataset.t==='l'?'d':'l';d.dataset.t=t;try{localStorage.t=t}catch{}};
+try{document.documentElement.dataset.t=localStorage.t||'d'}catch{}
+
+function clock(){for(const[id,z]of[['tcz','Europe/Prague'],['tgr','Europe/Athens']])$(id).textContent=new Date().toLocaleTimeString('cs',{timeZone:z,hour:'2-digit',minute:'2-digit'})}
+clock();setInterval(clock,5000);
+fetch('https://nameday.abalin.net/api/V2/today/Europe%2FAthens').then(r=>r.json()).then(j=>{$('ncz').textContent='Svátek: '+j.data.cz;$('ngr').textContent='Γιορτή: '+j.data.gr}).catch(()=>{$('ncz').textContent=$('ngr').textContent='—'});
+
+const P=[['Rhodos',36.44,28.22],['Ialyssos',36.42,28.16],['Faliraki',36.34,28.20],['Archangelos',36.21,28.12],['Lindos',36.09,28.09],['Lardos',36.09,28.02],['Gennadi',36.02,27.92],['Prasonisi',35.89,27.77],['Kamiros',36.33,27.92]];
+const q=`latitude=${P.map(p=>p[1])}&longitude=${P.map(p=>p[2])}`;
+async function load(){try{
+const get=u=>fetch(u).then(r=>r.json());
+const[w,s]=await Promise.all([get(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=Europe%2FAthens`),get(`https://marine-api.open-meteo.com/v1/marine?${q}&current=sea_surface_temperature`)]);
+cur={w,s};weather()}catch{$('wx').textContent=$('beach').textContent='Počasí se nepodařilo načíst.'}}
+function weather(){if(!cur)return;const{w,s}=cur;
+const sea=['moře','θάλασσα','sea'][L];
+$('wx').innerHTML=P.map((p,i)=>`<div class="r"><span>${p[0]}</span><b>${Math.round(w[i].current.temperature_2m)}° · ${sea} ${Math.round(s[i].current.sea_surface_temperature??NaN)||'–'}°</b></div>`).join('');
+const d=w[0].daily;$('week').innerHTML=d.time.map((t,i)=>`<button>${new Date(t).toLocaleDateString(['cs','el','en'][L],{weekday:'short'})}<br>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</button>`).join('');
+$('sun').textContent=`☀ ${d.sunrise[0].slice(11)} – ${d.sunset[0].slice(11)} · UV ${d.uv_index_max[0]}`;
+const c=w[0].current,west=c.wind_direction_10m>180;
+const calm=['klidnější','πιο ήρεμη','calmer'][L],wav=['vlny','κύματα','waves'][L];
+$('beach').innerHTML=`<p>💨 ${Math.round(c.wind_speed_10m)} km/h, ${Math.round(c.wind_direction_10m)}°</p><div class="r"><span>Tsambika (východ)</span><b>${west?calm:wav}</b></div><div class="r"><span>Ialyssos (západ)</span><b>${west?wav:calm}</b></div><p class="m">Orientační odhad podle směru větru.</p>`}
+load();setInterval(load,900000);
+
+function calc(){const a=+$('amt').value||0;$('swap').textContent=toCzk?'⇄ € → Kč':'⇄ Kč → €';$('res').textContent=rate?(toCzk?(a*rate).toFixed(0)+' Kč':(a/rate).toFixed(2)+' €'):'…';$('rate').textContent=rate?`1 € = ${rate.toFixed(2)} Kč (ECB)`:''}
+$('amt').oninput=calc;$('swap').onclick=()=>{toCzk=!toCzk;calc()};
+fetch('https://api.frankfurter.app/latest?from=EUR&to=CZK').then(r=>r.json()).then(j=>{rate=j.rates.CZK;calc()}).catch(()=>$('rate').textContent='Kurz není dostupný.');
+
+const au=$('au');
+fetch('https://de1.api.radio-browser.info/json/stations/byname/arhaggelos').then(r=>r.json()).then(j=>{const s=j.find(x=>x.url_resolved.startsWith('https'));if(s)au.src=s.url_resolved}).catch(()=>{});
+$('play').onclick=()=>{if(!au.paused){au.pause();$('play').textContent='▶';return}au.play().then(()=>$('play').textContent='⏸').catch(()=>$('rst').textContent='Přehrávač nefunguje, použij odkaz radio941.gr.')};
+lang();
+</script>
+</body>
+</html>
