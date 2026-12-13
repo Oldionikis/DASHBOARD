@@ -32,6 +32,10 @@ header .ico{border:0;padding:0;flex:0;line-height:0}header .ico img{width:36px;h
 @media(max-width:700px){header>.w{width:100%;justify-content:flex-end;align-items:center}header>.w>*{flex:0 0 auto}#social{justify-content:flex-end;align-items:center}}
 @media(max-width:1000px){header>.w{width:100%;justify-content:flex-start;flex-wrap:nowrap}header>.w>*{flex:0 0 auto!important}header #social{margin-left:auto!important;flex-wrap:nowrap}}
 .clks{display:grid;grid-template-columns:auto auto;gap:4px 16px}@media(max-width:700px){.clks{width:100%;grid-template-columns:1fr 1fr;gap:8px}}
+@media(max-width:700px){header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px 6px;padding:8px}
+.clks{display:contents}header>img{grid-area:1/2;max-width:40vw;width:40vw;height:auto}
+.clk{grid-area:1/1;text-align:center;overflow-wrap:anywhere}.clk+.clk{grid-area:1/3}.clk small{font-size:11px;line-height:1.3;min-height:29px}
+header>.w{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
