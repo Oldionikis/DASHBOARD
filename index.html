@@ -45,16 +45,16 @@ header>.w{grid-column:1/-1;grid-row:2}}
 <div class="wrap">
 <section><h2 data-i="0"></h2><div id="week" class="tiles"></div><div id="wx" class="tiles">…</div><div id="sun" class="m"></div></section>
 <div class="cols">
+<section><h2 data-i="8"></h2><div id="beach">…</div></section>
 <section><h2 data-i="4"></h2><div id="conv" style="display:flex;flex-direction:column"><label>€ <input id="eur" type="text" inputmode="decimal" value="100"></label><label>Kč <input id="czk" type="text" inputmode="decimal"></label></div><div class="w"><button id="swap">⇄ € / Kč</button></div><div class="m" id="rate"></div></section>
-<section><h2 data-i="5"></h2><div class="w"><button id="play">▶</button><a href="https://www.radio941.gr" target="_blank">radio941.gr</a></div><div class="m" id="rst">Archangelos 94.1 FM</div><audio id="au" preload="none"></audio></section>
+<section><h2 data-i="10"></h2><div class="w" id="sos"></div></section>
 <section><h2 data-i="2"></h2><div class="w" id="air"></div></section>
 <section><h2 data-i="6"></h2><div class="w" id="bus"></div></section>
-<section><h2 data-i="3"></h2><div class="w" id="news"></div></section>
-<section><h2 data-i="7"></h2><div class="w" id="cam"></div></section>
-<section><h2 data-i="8"></h2><div id="beach">…</div></section>
 <section><h2 data-i="9"></h2><div class="w" id="trip"></div></section>
-<section><h2 data-i="10"></h2><div class="w" id="sos"></div></section>
+<section><h2 data-i="3"></h2><div class="w" id="news"></div></section>
 <section><h2 data-i="11"></h2><div id="phr"></div></section>
+<section><h2 data-i="5"></h2><div class="w"><button id="play">▶ Archangelos 94.1</button></div><div class="m" id="rst"></div><audio id="au" preload="none"></audio></section>
+<section><h2 data-i="7"></h2><div class="w" id="cam"></div></section>
 </div></div>
 <script>
 // SEM DOPLŇ SVÉ ODKAZY
@@ -140,7 +140,9 @@ const getRate=(u)=>fetch(u).then(r=>r.json()).then(j=>{if(!j.rates.CZK)throw 0;r
 getRate('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=CZK').catch(()=>getRate('https://open.er-api.com/v6/latest/EUR')).catch(()=>{});
 const au=$('au');
 fetch('https://de1.api.radio-browser.info/json/stations/byname/arhaggelos').then(r=>r.json()).then(j=>{const s=j.find(x=>x.url_resolved.startsWith('https'));if(s)au.src=s.url_resolved}).catch(()=>{});
-$('play').onclick=()=>{if(!au.paused){au.pause();$('play').textContent='▶';return}au.play().then(()=>$('play').textContent='⏸').catch(()=>$('rst').textContent='Přehrávač nefunguje, použij odkaz radio941.gr.')};
+const PLAYER='https://www.e-radio.gr/Arhagelos-941-Rhodes-i217/live';
+function external(){au.removeAttribute('src');$('play').textContent='▶ Archangelos 94.1';if(!window.open(PLAYER,'radio','width=420,height=640'))$('rst').innerHTML=`<a href="${PLAYER}" target="_blank" rel="noopener">▶ E-Radio – Archangelos 94.1</a>`}
+$('play').onclick=()=>{if(!au.getAttribute('src'))return external();if(!au.paused){au.pause();$('play').textContent='▶ Archangelos 94.1';return}au.play().then(()=>$('play').textContent='⏸ Archangelos 94.1').catch(external)};
 lang();
 </script>
 </body>
