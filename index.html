@@ -38,7 +38,7 @@ header .ico{border:0;padding:0;flex:0;line-height:0}header .ico img{width:36px;h
 .clk{grid-area:1/1;text-align:center;overflow-wrap:anywhere}.clk+.clk{grid-area:1/3}.clk small{font-size:11px;line-height:1.3;min-height:29px}
 header>.w{grid-column:1/-1;grid-row:2}}
 
-:root{--bg:#1a1d1f;--cd:#222628;--tx:#eef3fa;--mu:#8fa1bd;--ac:#e3c598;--ln:#3a3f42;--gr:#6eeb34;--bt:#1a1d1f}
+:root{--bg:#1a1d1f;--cd:#222628;--tx:#eef3fa;--mu:#8fa1bd;--ac:#e3c598;--ln:#3a3f42;--gr:#0d5eaf;--bt:#1a1d1f}
 :root[data-t=l]{--bg:#d8d2c4;--cd:#f7f3ea;--tx:#12243d;--mu:#5a6c86;--ac:#7a5c2c;--ln:#bdb29b;--bt:#fffdf8}
 body{font-family:Montserrat,Manrope,sans-serif;font-weight:500;background-image:radial-gradient(rgba(127,127,127,.16) 1px,transparent 1.5px);background-size:9px 9px}
 a,button,input,select{font-family:Montserrat,Manrope,sans-serif}
@@ -49,7 +49,7 @@ header .ico{background:none;clip-path:none}header .ico img{width:48px;height:48p
 .clk b{font-size:22px;font-weight:800;color:#e3c598}.clk small{color:#eef3fa}
 section{position:relative;border:2px solid #3a3f42;border-radius:0;padding:12px 14px 18px;background:linear-gradient(45deg,transparent 11px,var(--gr) 11px 15px,transparent 15px) left bottom/34px 34px no-repeat,linear-gradient(var(--gr),var(--gr)) left bottom/3px 45% no-repeat,var(--cd);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,18px 100%,0 calc(100% - 18px))}
 h2{margin:-12px -14px 12px;padding:10px 40px 10px 14px;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#e3c598;background:repeating-linear-gradient(135deg,#3a3f42 0 4px,transparent 4px 9px) right 16px center/26px 60% no-repeat,#1a1d1f;border-bottom:2px solid #3a3f42}
-h2::before{content:"✕";color:#6eeb34;margin-right:9px}
+h2::before{content:"✕";color:#0d5eaf;margin-right:9px}
 a,button,input,select,.t{border-radius:0}
 .w>a,.w>button,.w>span,#week .t,#wx .t,input{background:var(--bt);border:1px solid var(--ln);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
 header .w>a,header .w>span{background:none;border:0;clip-path:none}
@@ -61,6 +61,7 @@ header button{clip-path:none}
 header>img{height:54px;width:auto;max-width:none}@media(max-width:700px){header>img{height:56px;width:auto;max-width:100%;align-self:center}}
 @media(max-width:700px){header{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}header>img{grid-area:1/1}.clk{grid-area:1/2;align-self:center}.clk+.clk{grid-area:1/3}}
 @media(max-width:700px){header>img{height:72px}.clk b{font-size:27px}.clk small{font-size:12px;min-height:32px}.clk{align-self:center}}
+@media(max-width:700px){.clk{box-sizing:border-box;min-height:72px;padding:4px 6px;display:flex;flex-direction:column;justify-content:center;align-items:center;align-self:center;background:#222628;border:1px solid #3a3f42;text-align:center}.clk b{font-size:25px;line-height:1.15}.clk small{font-size:11px;line-height:1.25;min-height:0}}
 </style>
 </head>
 <body>
