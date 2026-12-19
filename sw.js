@@ -1,4 +1,4 @@
-const V='oldionikis-v5';
+const V='oldionikis-v5.1';
 const SHELL=['./','index.html','style.css','script.js','manifest.json','assets/logo.png','assets/favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

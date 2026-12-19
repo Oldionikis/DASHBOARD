@@ -75,3 +75,5 @@ header>img{grid-area:1/1;height:72px}.clks{display:contents}
 .hero .sd i{font-size:clamp(44px,5vw,72px);line-height:1}
 .ver{margin-left:8px;font-size:11px;opacity:.55}
 @media(max-width:700px){.stat{min-height:130px}.stat .sv b{font-size:46px}.hero .sv b{font-size:62px}.hero .sd i{font-size:38px}#conv input{font-size:24px}}
+.ctl button#unit{min-width:44px}
+@media(max-width:700px){.ctl button{padding:3px 8px;line-height:18px;font-size:12px}.ctl select{padding:3px 8px;line-height:18px;font-size:12px}}

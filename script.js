@@ -5,6 +5,8 @@ const SOCIAL=[['Instagram','https://www.instagram.com/oldionikis','data:image/pn
 const CAMS={'Webkamery Rhodos':'https://www.google.com/search?q=rhodes+live+webcam'/*,'Moje kamera':'https://...'*/};
 
 const $=id=>document.getElementById(id);
+let U='C';try{U=localStorage.u==='F'?'F':'C'}catch(e){}
+const cv=v=>U==='F'?v*9/5+32:v,tp=v=>Math.round(cv(v))+(U==='F'?'°F':'°C');
 const T=[
 ['Počasí a moře','Čas a svátky','Letiště RHO','Zprávy','Kalkulačka € / Kč','Webové rádio','Doprava','Živé kamery','Pláže podle větru','Výlety a památky','SOS a lékárny','Řecké fráze','Rhodos teď','Teplota moře','Vítr','UV index'],
 ['Καιρός και θάλασσα','Ώρα και γιορτές','Αεροδρόμιο','Ειδήσεις','Μετατροπή € / CZK','Ραδιόφωνο','Μεταφορές','Ζωντανές κάμερες','Παραλίες και άνεμος','Αξιοθέατα','Έκτακτη ανάγκη','Φράσεις','Ρόδος τώρα','Θερμ. θάλασσας','Άνεμος','Δείκτης UV'],
@@ -23,6 +25,7 @@ const PH=[["ahoj", "dobrý den", "dobré ráno", "dobrou noc", "děkuji", "pros�
 function lang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.p').forEach(e=>e.textContent=PH[L][e.dataset.p]);document.documentElement.lang=['cs','el','en'][L];calc();weather()}
 $('lang').onchange=e=>{L=+e.target.value;lang()};
 function syncNative(){const dk=document.documentElement.dataset.t==='d',mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dk?'#0a1020':'#e9f0f9';try{window.AndroidApp&&AndroidApp.theme(document.documentElement.dataset.t==='d')}catch{}}
+$('unit').textContent='°'+U;$('unit').onclick=()=>{U=U==='C'?'F':'C';try{localStorage.u=U}catch(e){}$('unit').textContent='°'+U;weather()};
 $('theme').onclick=()=>{const d=document.documentElement,t=d.dataset.t==='l'?'d':'l';d.dataset.t=t;try{localStorage.t=t}catch{}syncNative()};
 
 function clock(){for(const[id,z]of[['tcz','Europe/Prague'],['tgr','Europe/Athens']])$(id).textContent=new Date().toLocaleTimeString('cs',{timeZone:z,hour:'2-digit',minute:'2-digit'})}
@@ -67,8 +70,8 @@ const WX=[[[0],'☀️',['Slunečno','Ηλιοφάνεια','Sunny']],[[1,2],'�
 const sky=c=>{const x=WX.find(y=>y[0].includes(c));return x?`<i>${x[1]}</i>${x[2][L]}`:''};
 function weather0(){if(!cur)return;const{w,s}=cur,r=Math.round;
 const sea=['moře','θάλασσα','sea'][L],rain=['déšť','βροχή','rain'][L];
-const d=w[0].daily;$('week').innerHTML=d.time.map((t,i)=>`<div class="t">${new Date(t).toLocaleDateString(['cs','el','en'][L],{weekday:'short',day:'numeric'})}${sky(d.weather_code[i])}<br><b>${r(d.temperature_2m_max[i])}°</b> ${r(d.temperature_2m_min[i])}°<br><span class="m">${rain} ${d.precipitation_probability_max[i]??'–'} %</span></div>`).join('');
-$('wx').innerHTML=P.map((p,i)=>{const t=s[i].current.sea_surface_temperature;return`<div class="t">${p[0]}${sky(w[i].current.weather_code)}<br><b>${r(w[i].current.temperature_2m)}°</b><br><span class="m">${sea} ${t==null?'–':r(t)+'°'}</span></div>`}).join('');
+const d=w[0].daily;$('week').innerHTML=d.time.map((t,i)=>`<div class="t">${new Date(t).toLocaleDateString(['cs','el','en'][L],{weekday:'short',day:'numeric'})}${sky(d.weather_code[i])}<br><b>${tp(d.temperature_2m_max[i])}</b> ${tp(d.temperature_2m_min[i])}<br><span class="m">${rain} ${d.precipitation_probability_max[i]??'–'} %</span></div>`).join('');
+$('wx').innerHTML=P.map((p,i)=>{const t=s[i].current.sea_surface_temperature;return`<div class="t">${p[0]}${sky(w[i].current.weather_code)}<br><b>${tp(w[i].current.temperature_2m)}</b><br><span class="m">${sea} ${t==null?'–':tp(t)}</span></div>`}).join('');
 const c=w[0].current,west=c.wind_direction_10m>180;
 const calm=['klidnější','πιο ήρεμη','calmer'][L],wav=['vlny','κύματα','waves'][L];
 $('beach').innerHTML=`<p>💨 ${Math.round(c.wind_speed_10m)} km/h, ${Math.round(c.wind_direction_10m)}°</p><div class="r"><span>Tsambika (východ)</span><b>${west?calm:wav}</b></div><div class="r"><span>Ialyssos (západ)</span><b>${west?wav:calm}</b></div><p class="m">Orientační odhad podle směru větru.</p>`}
@@ -91,24 +94,24 @@ $('play').onclick=()=>{if(!au.getAttribute('src'))return external();if(!au.pause
 function weather(){weather0();extra()}
 function extra(){if(!cur)return;setTimeout(()=>{if(typeof relayout==='function')relayout()},0);const{w,s}=cur,c=w[0].current,d=w[0].daily,r=Math.round,loc=['cs','el','en'][L];
 const ico=k=>{const x=WX.find(y=>y[0].includes(k));return x?x[1]:''};
-$('s0').textContent=r(c.temperature_2m)+'°';
-const t=s[0].current.sea_surface_temperature;$('s1').textContent=t==null?'–':r(t)+'°';$('s1d').textContent='';
+$('s0').textContent=tp(c.temperature_2m);
+const t=s[0].current.sea_surface_temperature;$('s1').textContent=t==null?'–':tp(t);$('s1d').textContent='';
 $('s2').textContent=r(c.wind_speed_10m);$('s2d').textContent='km/h';$('s3').textContent=d.uv_index_max[0];$('s3d').textContent='';
 const dirs=['N','NE','E','SE','S','SW','W','NW'],dr=dirs[Math.round(c.wind_direction_10m/45)%8],uv=d.uv_index_max[0],ul=uv<3?0:uv<6?1:uv<8?2:uv<11?3:4;
 $('s1s').textContent='Rhodos';$('s2s').textContent='🧭 '+dr+' · '+r(c.wind_direction_10m)+'°';
 $('s3s').textContent=[['Nízký','Střední','Vysoký','Velmi vysoký','Extrémní'],['Χαμηλός','Μέτριος','Υψηλός','Πολύ υψηλός','Ακραίος'],['Low','Moderate','High','Very high','Extreme']][L][ul];
 const N=[['Právě teď','Pocitově','Vlhkost','Tlak','Aktualizováno','Východ · západ'],['Τώρα','Αίσθηση','Υγρασία','Πίεση','Ενημέρωση','Ανατολή · δύση'],['Right now','Feels like','Humidity','Pressure','Updated','Sunrise · sunset']][L];
-{const x=WX.find(y=>y[0].includes(c.weather_code));$('s0d').innerHTML=`<i>${x?x[1]:''}</i>`;$('s0s').textContent=(x?x[2][L]:'')+' · '+N[1]+' '+r(c.apparent_temperature)+'°'}
+{const x=WX.find(y=>y[0].includes(c.weather_code));$('s0d').innerHTML=`<i>${x?x[1]:''}</i>`;$('s0s').textContent=(x?x[2][L]:'')+' · '+N[1]+' '+tp(c.apparent_temperature)}
 $('now').innerHTML=`<div class="nowtop"><span class="m">${N[0]} · Rhodos · ${c.time.slice(11,16)}</span><div class="nowd"><span>${N[2]}<b>${c.relative_humidity_2m} %</b></span><span>${N[3]}<b>${r(c.pressure_msl)} hPa</b></span><span>${N[5]}<b>${d.sunrise[0].slice(11)} · ${d.sunset[0].slice(11)}</b></span></div></div>`;
-if(cur.h){const H=cur.h.hourly,k=Math.max(0,H.time.findIndex(x=>x>=c.time.slice(0,13)+':00'));$('hours').innerHTML=H.time.slice(k,k+12).map((x,n)=>`<div class="t">${x.slice(11,16)}<i>${ico(H.weather_code[k+n])}</i><b>${r(H.temperature_2m[k+n])}°</b><span class="m">${H.precipitation_probability[k+n]??'–'} %</span></div>`).join('')}else $('hours').innerHTML='';
+if(cur.h){const H=cur.h.hourly,k=Math.max(0,H.time.findIndex(x=>x>=c.time.slice(0,13)+':00'));$('hours').innerHTML=H.time.slice(k,k+12).map((x,n)=>`<div class="t">${x.slice(11,16)}<i>${ico(H.weather_code[k+n])}</i><b>${tp(H.temperature_2m[k+n])}</b><span class="m">${H.precipitation_probability[k+n]??'–'} %</span></div>`).join('')}else $('hours').innerHTML='';
 $('upd').textContent=N[4]+' '+cur.at.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'});
-const cw=Math.round($('chart').clientWidth)||340,W=Math.max(300,cw),H=cw<500?210:200,pl=36,pr=16,pt=24,pb=28,mx=d.temperature_2m_max,mn=d.temperature_2m_min,n=mx.length,all=mx.concat(mn),lo=Math.floor(Math.min(...all)-2),hi=Math.ceil(Math.max(...all)+2),
+const cw=Math.round($('chart').clientWidth)||340,W=Math.max(300,cw),H=cw<500?210:200,pl=36,pr=16,pt=24,pb=28,mx=d.temperature_2m_max.map(cv),mn=d.temperature_2m_min.map(cv),n=mx.length,all=mx.concat(mn),lo=Math.floor(Math.min(...all)-2),hi=Math.ceil(Math.max(...all)+2),
 X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),
 P2=a=>{let q=`M${X(0)},${Y(a[0])}`;for(let i=1;i<n;i++){const m=(X(i-1)+X(i))/2;q+=`C${m},${Y(a[i-1])} ${m},${Y(a[i])} ${X(i)},${Y(a[i])}`}return q},
-grid=[0,1,2,3].map(k=>{const v=lo+(hi-lo)*k/3;return`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${r(v)}°</text>`}).join(''),
+grid=[0,1,2,3].map(k=>{const v=lo+(hi-lo)*k/3;return`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${r(v)}°${U}</text>`}).join(''),
 dots=a=>a.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2"/>`).join(''),
-vmax=mx.map((v,i)=>`<text class="vx" x="${X(i)}" y="${Y(v)-9}" text-anchor="middle">${r(v)}°</text>`).join(''),
-vmin=mn.map((v,i)=>`<text class="vn" x="${X(i)}" y="${Y(v)+17}" text-anchor="middle">${r(v)}°</text>`).join(''),
+vmax=mx.map((v,i)=>`<text class="vx" x="${X(i)}" y="${Y(v)-9}" text-anchor="middle">${r(v)}°${U}</text>`).join(''),
+vmin=mn.map((v,i)=>`<text class="vn" x="${X(i)}" y="${Y(v)+17}" text-anchor="middle">${r(v)}°${U}</text>`).join(''),
 lab=d.time.map((x,i)=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${new Date(x).toLocaleDateString(loc,{weekday:'short'})}</text>`).join('');
 $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".14"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${P2(mx)} L${X(n-1)},${Y(lo)} L${X(0)},${Y(lo)}Z" fill="url(#ga)"/><path d="${P2(mx)}" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="${P2(mn)}" fill="none" style="stroke:var(--blue2)" stroke-width="1.6" stroke-dasharray="4 4"/><g fill="currentColor">${dots(mx)}</g><g style="fill:var(--blue2)">${dots(mn)}</g>${vmax}${vmin}${lab}</svg>`}
 document.querySelectorAll('section').forEach(x=>x.id='s'+x.querySelector('h2').dataset.i);
